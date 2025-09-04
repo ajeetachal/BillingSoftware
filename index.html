@@ -244,7 +244,6 @@
             <div class="text-center text-sm mt-6 pt-4 border-t">
               <p class="font-medium">Thank you for visiting!</p>
               <p class="text-gray-500">Please visit again 😊</p>
-              <p class="text-gray-500">Design By TechyNexus 😊</p>
             </div>
           </div>
           
@@ -263,29 +262,70 @@
 
     <!-- Hidden Print Content -->
     <div id="printContent" class="print-only bg-white p-4 max-w-sm mx-auto">
-      <div class="text-center mb-4">
-        <h1 class="text-lg font-bold">MOMO NATION CAFE</h1>
-        <p class="text-sm">Main Branch</p>
-        <p class="text-xs">Address: Your Restaurant Address</p>
-        <p class="text-xs">Phone: +91-XXXXXXXXXX</p>
+      <div class="text-center mb-6 border-b pb-4">
+        <h1 class="text-2xl font-bold text-red-600">MOMO NATION CAFE</h1>
+        <p class="text-gray-600">Main Branch</p>
+        <p class="text-sm text-gray-500">📍 Address: Your Restaurant Address</p>
+        <p class="text-sm text-gray-500">📞 Phone: +91-XXXXXXXXXX</p>
+      </div>
+      
+      <div class="mb-4 text-sm">
+        <div class="flex justify-between">
+          <span>Date:</span>
+          <span id="printDate"></span>
+        </div>
+        <div class="flex justify-between">
+          <span>Bill No:</span>
+          <span id="printBillNumber"></span>
+        </div>
+        <div class="flex justify-between">
+          <span>Customer:</span>
+          <span id="printCustomer"></span>
+        </div>
+      </div>
+      
+      <hr class="my-4">
+      
+      <div class="mb-4">
+        <div class="flex justify-between font-bold text-sm mb-2">
+          <span>Item</span>
+          <span>Qty</span>
+          <span>Rate</span>
+          <span>Amount</span>
+        </div>
+        <hr class="mb-2">
+        <div id="printItems" class="text-sm space-y-1"></div>
+      </div>
+      
+      <hr class="my-4">
+      
+      <div class="text-sm space-y-1">
+        <div class="flex justify-between">
+          <span>Subtotal:</span>
+          <span id="printSubtotal"></span>
+        </div>
+        <div class="flex justify-between">
+          <span>Discount:</span>
+          <span id="printDiscount"></span>
+        </div>
+        <div class="flex justify-between">
+          <span>CGST (9%):</span>
+          <span id="printCgst"></span>
+        </div>
+        <div class="flex justify-between">
+          <span>SGST (9%):</span>
+          <span id="printSgst"></span>
+        </div>
         <hr class="my-2">
-        <p class="text-xs">Date: <span id="printDate"></span></p>
-        <p class="text-xs">Bill No: <span id="printBillNumber"></span></p>
-        <p class="text-xs">Customer: <span id="printCustomer"></span></p>
+        <div class="flex justify-between font-bold text-lg">
+          <span>Total Amount:</span>
+          <span id="printTotal"></span>
+        </div>
       </div>
-      <hr class="mb-2">
-      <div id="printItems" class="text-sm"></div>
-      <hr class="my-2">
-      <div class="text-sm">
-        <div class="flex justify-between"><span>Subtotal:</span><span id="printSubtotal"></span></div>
-        <div class="flex justify-between"><span>Discount:</span><span id="printDiscount"></span></div>
-        <div class="flex justify-between"><span>CGST (9%):</span><span id="printCgst"></span></div>
-        <div class="flex justify-between"><span>SGST (9%):</span><span id="printSgst"></span></div>
-        <div class="flex justify-between font-bold"><span>Total:</span><span id="printTotal"></span></div>
-      </div>
-      <div class="text-center text-xs mt-4">
-        <p>Thank you for visiting!</p>
-        <p>Please visit again 😊</p>
+      
+      <div class="text-center text-sm mt-6 pt-4 border-t">
+        <p class="font-medium">Thank you for visiting!</p>
+        <p class="text-gray-500">Please visit again 😊</p>
       </div>
     </div>
 
@@ -297,78 +337,181 @@
     // Global variables
     let menuItems = [
       // Tandoori / Fried Momos (8 PCS)
-      { id: 1, name: 'Veg Tandoori Momos', price: 150, category: 'tandoori-fried-momos' },
-      { id: 2, name: 'Chicken Tandoori Momos', price: 180, category: 'tandoori-fried-momos' },
-      { id: 3, name: 'Paneer Fried Momos', price: 160, category: 'tandoori-fried-momos' },
-      { id: 4, name: 'Mutton Fried Momos', price: 200, category: 'tandoori-fried-momos' },
+      { id: 1, name: 'Veg Dry', price: 129, category: 'tandoori-fried-momos' },
+      { id: 2, name: 'Paneer Dry', price: 169, category: 'tandoori-fried-momos' },
+      { id: 3, name: 'Paneer Tikka Dry', price: 189, category: 'tandoori-fried-momos' },
+      { id: 4, name: 'Chicken Dry', price: 169, category: 'tandoori-fried-momos' },
+      { id: 5, name: 'Chicken Tikka Dry', price: 189, category: 'tandoori-fried-momos' },
+      { id: 6, name: 'Veg Afghani', price: 149, category: 'tandoori-fried-momos' },
+      { id: 7, name: 'Paneer Afghani', price: 189, category: 'tandoori-fried-momos' },
+      { id: 8, name: 'Paneer Tikka Afghani', price: 199, category: 'tandoori-fried-momos' },
+      { id: 9, name: 'Chicken Afghani', price: 189, category: 'tandoori-fried-momos' },
+      { id: 10, name: 'Chicken Tikka Afghani', price: 199, category: 'tandoori-fried-momos' },
+      { id: 11, name: 'Veg Cocktail', price: 149, category: 'tandoori-fried-momos' },
+      { id: 12, name: 'Paneer Cocktail', price: 189, category: 'tandoori-fried-momos' },
+      { id: 13, name: 'Paneer Tikka Cocktail', price: 199, category: 'tandoori-fried-momos' },
+      { id: 14, name: 'Chicken Cocktail', price: 189, category: 'tandoori-fried-momos' },
+      { id: 15, name: 'Chicken Tikka Cocktail', price: 199, category: 'tandoori-fried-momos' },
+      { id: 16, name: 'Veg Achari', price: 149, category: 'tandoori-fried-momos' },
+      { id: 17, name: 'Paneer Achari', price: 189, category: 'tandoori-fried-momos' },
+      { id: 18, name: 'Paneer Tikka Achari', price: 199, category: 'tandoori-fried-momos' },
+      { id: 19, name: 'Chicken Achari', price: 189, category: 'tandoori-fried-momos' },
+      { id: 20, name: 'Chicken Tikka Achari', price: 199, category: 'tandoori-fried-momos' },
       
       // MNC Special Momos (8 PCS)
-      { id: 5, name: 'MNC Special Veg Momos', price: 170, category: 'mnc-special-momos' },
-      { id: 6, name: 'MNC Special Chicken Momos', price: 190, category: 'mnc-special-momos' },
-      { id: 7, name: 'Cheese Burst Momos', price: 180, category: 'mnc-special-momos' },
+      { id: 21, name: 'Veg Steam', price: 99, category: 'mnc-special-momos' },
+      { id: 22, name: 'Paneer Steam', price: 119, category: 'mnc-special-momos' },
+      { id: 23, name: 'Paneer Tikka Steam', price: 129, category: 'mnc-special-momos' },
+      { id: 24, name: 'Chicken Steam', price: 119, category: 'mnc-special-momos' },
+      { id: 25, name: 'Chicken Tikka Steam', price: 129, category: 'mnc-special-momos' },
+      { id: 26, name: 'Veg Crispy/Kurkure', price: 149, category: 'mnc-special-momos' },
+      { id: 27, name: 'Paneer Crispy/Kurkure', price: 189, category: 'mnc-special-momos' },
+      { id: 28, name: 'Paneer Tikka Crispy/Kurkure', price: 199, category: 'mnc-special-momos' },
+      { id: 29, name: 'Chicken Crispy/Kurkure', price: 189, category: 'mnc-special-momos' },
+      { id: 30, name: 'Chicken Tikka Crispy/Kurkure', price: 199, category: 'mnc-special-momos' },
+      { id: 31, name: 'Veg Kadhai', price: 149, category: 'mnc-special-momos' },
+      { id: 32, name: 'Paneer Kadhai', price: 189, category: 'mnc-special-momos' },
+      { id: 33, name: 'Paneer Tikka Kadhai', price: 199, category: 'mnc-special-momos' },
+      { id: 34, name: 'Chicken Kadhai', price: 189, category: 'mnc-special-momos' },
+      { id: 35, name: 'Chicken Tikka Kadhai', price: 199, category: 'mnc-special-momos' },
+      { id: 36, name: 'Veg Pizza Momos', price: 169, category: 'mnc-special-momos' },
+      { id: 37, name: 'Paneer Pizza Momos', price: 199, category: 'mnc-special-momos' },
+      { id: 38, name: 'Paneer Tikka Pizza Momos', price: 209, category: 'mnc-special-momos' },
+      { id: 39, name: 'Chicken Pizza Momos', price: 199, category: 'mnc-special-momos' },
+      { id: 40, name: 'Chicken Tikka Pizza Momos', price: 209, category: 'mnc-special-momos' },
+      { id: 41, name: 'Veg Chilli Momos', price: 149, category: 'mnc-special-momos' },
+      { id: 42, name: 'Paneer Chilli Momos', price: 189, category: 'mnc-special-momos' },
+      { id: 43, name: 'Paneer Tikka Chilli Momos', price: 199, category: 'mnc-special-momos' },
+      { id: 44, name: 'Chicken Chilli Momos', price: 189, category: 'mnc-special-momos' },
+      { id: 45, name: 'Chicken Tikka Chilli Momos', price: 199, category: 'mnc-special-momos' },
       
       // Info-Italian Gravy Momos (6 PCS)
-      { id: 8, name: 'Veg Gravy Momos', price: 140, category: 'gravy-momos' },
-      { id: 9, name: 'Chicken Gravy Momos', price: 160, category: 'gravy-momos' },
-      { id: 10, name: 'Italian Style Momos', price: 170, category: 'gravy-momos' },
+      { id: 46, name: 'Veg Butter Gravy', price: 169, category: 'gravy-momos' },
+      { id: 47, name: 'Veg Tava Masala', price: 169, category: 'gravy-momos' },
+      { id: 48, name: 'Veg Rogan Josh', price: 169, category: 'gravy-momos' },
+      { id: 49, name: 'Veg Red Sauce', price: 159, category: 'gravy-momos' },
+      { id: 50, name: 'Veg White Sauce', price: 159, category: 'gravy-momos' },
+      { id: 51, name: 'Veg Mixed Sauce', price: 159, category: 'gravy-momos' },
+      { id: 52, name: 'Paneer Butter Gravy', price: 209, category: 'gravy-momos' },
+      { id: 53, name: 'Paneer Tava Masala', price: 209, category: 'gravy-momos' },
+      { id: 54, name: 'Paneer Rogan Josh', price: 209, category: 'gravy-momos' },
+      { id: 55, name: 'Paneer Red Sauce', price: 199, category: 'gravy-momos' },
+      { id: 56, name: 'Paneer White Sauce', price: 199, category: 'gravy-momos' },
+      { id: 57, name: 'Paneer Mixed Sauce', price: 199, category: 'gravy-momos' },
+      { id: 58, name: 'Paneer Tikka (any gravy)', price: 209, category: 'gravy-momos' },
+      { id: 59, name: 'Chicken Butter Gravy', price: 209, category: 'gravy-momos' },
+      { id: 60, name: 'Chicken Tava Masala', price: 209, category: 'gravy-momos' },
+      { id: 61, name: 'Chicken Rogan Josh', price: 209, category: 'gravy-momos' },
+      { id: 62, name: 'Chicken Red Sauce', price: 199, category: 'gravy-momos' },
+      { id: 63, name: 'Chicken White Sauce', price: 199, category: 'gravy-momos' },
+      { id: 64, name: 'Chicken Mixed Sauce', price: 199, category: 'gravy-momos' },
+      { id: 65, name: 'Chicken Tikka (any gravy)', price: 209, category: 'gravy-momos' },
       
       // Indian Main Course
-      { id: 11, name: 'Dal Makhani', price: 180, category: 'indian-main-course' },
-      { id: 12, name: 'Butter Chicken', price: 220, category: 'indian-main-course' },
-      { id: 13, name: 'Paneer Butter Masala', price: 200, category: 'indian-main-course' },
-      { id: 14, name: 'Rajma Rice', price: 150, category: 'indian-main-course' },
+      { id: 66, name: 'Butter Chicken (6 Pcs. Boneless)', price: 249, category: 'indian-main-course' },
+      { id: 67, name: 'Paneer Butter Masala', price: 249, category: 'indian-main-course' },
+      { id: 68, name: 'Soya Chaap Butter Masala', price: 249, category: 'indian-main-course' },
+      { id: 69, name: 'Tava Chicken (6 Pcs. Boneless)', price: 249, category: 'indian-main-course' },
+      { id: 70, name: 'Tava Paneer', price: 249, category: 'indian-main-course' },
+      { id: 71, name: 'Tava Chaap', price: 249, category: 'indian-main-course' },
+      { id: 72, name: 'Chicken Rogan Josh (6 Pcs. Boneless)', price: 249, category: 'indian-main-course' },
+      { id: 73, name: 'Paneer Rogan Josh', price: 249, category: 'indian-main-course' },
+      { id: 74, name: 'Plain Lachha Paratha', price: 29, category: 'indian-main-course' },
+      { id: 75, name: 'Butter Lachha Paratha', price: 39, category: 'indian-main-course' },
       
       // Chinese Appetizer
-      { id: 15, name: 'Veg Manchurian', price: 120, category: 'chinese-appetizer' },
-      { id: 16, name: 'Chicken 65', price: 160, category: 'chinese-appetizer' },
-      { id: 17, name: 'Honey Chilli Potato', price: 140, category: 'chinese-appetizer' },
+      { id: 76, name: 'Chilli Potato', price: 139, category: 'chinese-appetizer' },
+      { id: 77, name: 'Honey Chilli Potato', price: 149, category: 'chinese-appetizer' },
+      { id: 78, name: 'Chilli Paneer', price: 249, category: 'chinese-appetizer' },
+      { id: 79, name: 'Veg Kathi Roll', price: 99, category: 'chinese-appetizer' },
+      { id: 80, name: 'Paneer Kathi Roll', price: 119, category: 'chinese-appetizer' },
+      { id: 81, name: 'Chicken Kathi Roll', price: 119, category: 'chinese-appetizer' },
+      { id: 82, name: 'Veg Spring Roll', price: 139, category: 'chinese-appetizer' },
+      { id: 83, name: 'Chicken Spring Roll', price: 149, category: 'chinese-appetizer' },
+      { id: 84, name: 'Veg Crispy Spring Roll', price: 149, category: 'chinese-appetizer' },
+      { id: 85, name: 'Chicken Crispy Spring Roll', price: 159, category: 'chinese-appetizer' },
+      { id: 86, name: 'Veg Manchurian Dry', price: 179, category: 'chinese-appetizer' },
+      { id: 87, name: 'Chilli Baby Corn', price: 219, category: 'chinese-appetizer' },
+      { id: 88, name: 'Mushroom Chilli Dry', price: 239, category: 'chinese-appetizer' },
+      { id: 89, name: 'Chilli Chicken Dry', price: 249, category: 'chinese-appetizer' },
+      { id: 90, name: 'Chicken Lollipop', price: 279, category: 'chinese-appetizer' },
+      { id: 91, name: 'Chicken Manchurian', price: 249, category: 'chinese-appetizer' },
+      { id: 92, name: 'Chicken Dragon', price: 269, category: 'chinese-appetizer' },
+      { id: 93, name: 'Garlic Chicken', price: 269, category: 'chinese-appetizer' },
+      { id: 94, name: 'Veg Manchurian Gravy', price: 199, category: 'chinese-appetizer' },
+      { id: 95, name: 'Chilli Paneer Gravy', price: 249, category: 'chinese-appetizer' },
+      { id: 96, name: 'Mushroom Chilli Gravy', price: 249, category: 'chinese-appetizer' },
+      { id: 97, name: 'Chilli Chicken Gravy', price: 259, category: 'chinese-appetizer' },
+      { id: 98, name: 'Chicken Manchurian Gravy', price: 259, category: 'chinese-appetizer' },
       
       // Noodles / Fried Rice
-      { id: 18, name: 'Veg Hakka Noodles', price: 130, category: 'noodles-fried-rice' },
-      { id: 19, name: 'Chicken Fried Rice', price: 150, category: 'noodles-fried-rice' },
-      { id: 20, name: 'Schezwan Noodles', price: 140, category: 'noodles-fried-rice' },
+      { id: 99, name: 'Veg Chef Special Noodles', price: 149, category: 'noodles-fried-rice' },
+      { id: 100, name: 'Egg Chef Special Noodles', price: 159, category: 'noodles-fried-rice' },
+      { id: 101, name: 'Chicken Chef Special Noodles', price: 179, category: 'noodles-fried-rice' },
+      { id: 102, name: 'Veg Chilli Garlic Noodles', price: 129, category: 'noodles-fried-rice' },
+      { id: 103, name: 'Egg Chilli Garlic Noodles', price: 159, category: 'noodles-fried-rice' },
+      { id: 104, name: 'Chicken Chilli Garlic Noodles', price: 169, category: 'noodles-fried-rice' },
+      { id: 105, name: 'Veg Hakka Noodles', price: 139, category: 'noodles-fried-rice' },
+      { id: 106, name: 'Egg Hakka Noodles', price: 169, category: 'noodles-fried-rice' },
+      { id: 107, name: 'Chicken Hakka Noodles', price: 179, category: 'noodles-fried-rice' },
+      { id: 108, name: 'Veg Singapore Noodles', price: 129, category: 'noodles-fried-rice' },
+      { id: 109, name: 'Egg Singapore Noodles', price: 169, category: 'noodles-fried-rice' },
+      { id: 110, name: 'Chicken Singapore Noodles', price: 179, category: 'noodles-fried-rice' },
+      { id: 111, name: 'Veg Schezwan Noodles', price: 139, category: 'noodles-fried-rice' },
+      { id: 112, name: 'Egg Schezwan Noodles', price: 179, category: 'noodles-fried-rice' },
+      { id: 113, name: 'Chicken Schezwan Noodles', price: 199, category: 'noodles-fried-rice' },
+      { id: 114, name: 'Veg Fried Rice', price: 139, category: 'noodles-fried-rice' },
+      { id: 115, name: 'Egg Fried Rice', price: 179, category: 'noodles-fried-rice' },
+      { id: 116, name: 'Chicken Fried Rice', price: 199, category: 'noodles-fried-rice' },
+      { id: 117, name: 'Veg Burnt Garlic Rice', price: 149, category: 'noodles-fried-rice' },
+      { id: 118, name: 'Egg Burnt Garlic Rice', price: 179, category: 'noodles-fried-rice' },
+      { id: 119, name: 'Chicken Burnt Garlic Rice', price: 199, category: 'noodles-fried-rice' },
+      { id: 120, name: 'Veg Schezwan Rice', price: 149, category: 'noodles-fried-rice' },
+      { id: 121, name: 'Egg Schezwan Rice', price: 179, category: 'noodles-fried-rice' },
+      { id: 122, name: 'Chicken Schezwan Rice', price: 199, category: 'noodles-fried-rice' },
       
       // Tandoori Soya Chaap
-      { id: 21, name: 'Tandoori Soya Chaap', price: 180, category: 'tandoori-soya-chaap' },
-      { id: 22, name: 'Malai Soya Chaap', price: 190, category: 'tandoori-soya-chaap' },
-      { id: 23, name: 'Achari Soya Chaap', price: 200, category: 'tandoori-soya-chaap' },
+      { id: 123, name: 'Dry Chaap', price: 159, category: 'tandoori-soya-chaap' },
+      { id: 124, name: 'Cocktail Chaap', price: 199, category: 'tandoori-soya-chaap' },
+      { id: 125, name: 'Afghani Chaap', price: 199, category: 'tandoori-soya-chaap' },
+      { id: 126, name: 'Achari Chaap', price: 199, category: 'tandoori-soya-chaap' },
       
       // Maggi
-      { id: 24, name: 'Classic Maggi', price: 60, category: 'maggi' },
-      { id: 25, name: 'Cheese Maggi', price: 80, category: 'maggi' },
-      { id: 26, name: 'Masala Maggi', price: 70, category: 'maggi' },
+      { id: 127, name: 'Plain Maggi', price: 49, category: 'maggi' },
+      { id: 128, name: 'Veg Maggi', price: 59, category: 'maggi' },
+      { id: 129, name: 'Special Veg Maggi', price: 69, category: 'maggi' },
+      { id: 130, name: 'Egg Maggi', price: 79, category: 'maggi' },
+      { id: 131, name: 'Paneer Maggi', price: 89, category: 'maggi' },
+      { id: 132, name: 'Chicken Maggi', price: 99, category: 'maggi' },
       
       // Super Sizzler Platters
-      { id: 27, name: 'Veg Sizzler Platter', price: 250, category: 'sizzler-platters' },
-      { id: 28, name: 'Chicken Sizzler Platter', price: 300, category: 'sizzler-platters' },
-      { id: 29, name: 'Paneer Sizzler Platter', price: 280, category: 'sizzler-platters' },
+      { id: 133, name: 'Veg Momo Sizzler Platter', price: 249, category: 'sizzler-platters' },
+      { id: 134, name: 'Veg Chinese Sizzler Platter', price: 299, category: 'sizzler-platters' },
+      { id: 135, name: 'Non-Veg Chinese Sizzler Platter', price: 349, category: 'sizzler-platters' },
+      { id: 136, name: 'Chicken Momo Sizzler Platter', price: 259, category: 'sizzler-platters' },
       
       // Grill & Sidekicks
-      { id: 30, name: 'Grilled Sandwich', price: 90, category: 'grill-sidekicks' },
-      { id: 31, name: 'French Fries', price: 80, category: 'grill-sidekicks' },
-      { id: 32, name: 'Garlic Bread', price: 70, category: 'grill-sidekicks' },
-      
-      // Super Saver Combos
-      { id: 33, name: 'Momos + Drink Combo', price: 180, category: 'super-saver-combos' },
-      { id: 34, name: 'Noodles + Manchurian Combo', price: 220, category: 'super-saver-combos' },
-      { id: 35, name: 'Burger + Fries Combo', price: 150, category: 'super-saver-combos' },
+      { id: 137, name: 'Veg Pasta (Red Sauce)', price: 189, category: 'grill-sidekicks' },
+      { id: 138, name: 'Veg Pasta (White Sauce)', price: 189, category: 'grill-sidekicks' },
+      { id: 139, name: 'Veg Pasta (Mixed Sauce)', price: 189, category: 'grill-sidekicks' },
+      { id: 140, name: 'Chicken Pasta (Red Sauce)', price: 229, category: 'grill-sidekicks' },
+      { id: 141, name: 'Chicken Pasta (White Sauce)', price: 229, category: 'grill-sidekicks' },
+      { id: 142, name: 'Chicken Pasta (Mixed Sauce)', price: 229, category: 'grill-sidekicks' },
+      { id: 143, name: 'French Fries', price: 89, category: 'grill-sidekicks' },
+      { id: 144, name: 'Peri Peri Fries', price: 99, category: 'grill-sidekicks' },
+      { id: 145, name: 'Loaded Gravy Fries', price: 129, category: 'grill-sidekicks' },
+      { id: 146, name: 'Loaded Cheesy Fries', price: 149, category: 'grill-sidekicks' },
+      { id: 147, name: 'Veg Grilled Sandwich', price: 109, category: 'grill-sidekicks' },
+      { id: 148, name: 'Veg Cheesy Grilled Sandwich', price: 129, category: 'grill-sidekicks' },
+      { id: 149, name: 'Chicken Grilled Sandwich', price: 139, category: 'grill-sidekicks' },
+      { id: 150, name: 'Chicken Cheesy Grilled Sandwich', price: 149, category: 'grill-sidekicks' },
       
       // Beverages
-      { id: 36, name: 'Masala Tea', price: 25, category: 'beverages' },
-      { id: 37, name: 'Coffee', price: 30, category: 'beverages' },
-      { id: 38, name: 'Cold Drink', price: 40, category: 'beverages' },
-      { id: 39, name: 'Fresh Lime Soda', price: 50, category: 'beverages' },
-      { id: 40, name: 'Lassi', price: 60, category: 'beverages' },
-      
-      // Pizza
-      { id: 41, name: 'Margherita Pizza', price: 180, category: 'pizza' },
-      { id: 42, name: 'Chicken Pizza', price: 220, category: 'pizza' },
-      { id: 43, name: 'Veggie Supreme Pizza', price: 200, category: 'pizza' },
-      
-      // Burgers & Buns
-      { id: 44, name: 'Veg Burger', price: 80, category: 'burgers-buns' },
-      { id: 45, name: 'Chicken Burger', price: 120, category: 'burgers-buns' },
-      { id: 46, name: 'Cheese Burger', price: 100, category: 'burgers-buns' }
+      { id: 151, name: 'Masala Tea', price: 25, category: 'beverages' },
+      { id: 152, name: 'Coffee', price: 30, category: 'beverages' },
+      { id: 153, name: 'Cold Drink', price: 40, category: 'beverages' },
+      { id: 154, name: 'Fresh Lime Soda', price: 50, category: 'beverages' },
+      { id: 155, name: 'Lassi', price: 60, category: 'beverages' }
     ];
     
     let currentOrder = [];
@@ -619,12 +762,14 @@
       document.getElementById('printBillNumber').textContent = billNum;
       document.getElementById('printCustomer').textContent = customerName;
       
-      // Format print items
+      // Format print items with proper table structure
       const printItems = document.getElementById('printItems');
       printItems.innerHTML = currentOrder.map(item => 
-        `<div class="flex justify-between">
-          <span>${item.name} x${item.quantity}</span>
-          <span>₹${(item.price * item.quantity).toFixed(2)}</span>
+        `<div class="flex justify-between text-xs py-1">
+          <span class="flex-1 truncate">${item.name}</span>
+          <span class="w-8 text-center">${item.quantity}</span>
+          <span class="w-12 text-right">₹${item.price}</span>
+          <span class="w-16 text-right">₹${(item.price * item.quantity).toFixed(2)}</span>
         </div>`
       ).join('');
 
@@ -746,5 +891,5 @@
     // Initialize app when page loads
     document.addEventListener('DOMContentLoaded', init);
   </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979f88bc96d76470',t:'MTc1NzAxMDM3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979fc51711c33fb4',t:'MTc1NzAxMjg0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
