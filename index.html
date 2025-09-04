@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Momo Nation Cafe - POS System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { font-size: 12px; margin: 0; padding: 0; }
+      #app > *:not(#printContent) { display: none !important; }
+      #printContent { display: block !important; margin: 0; padding: 20px; }
+    }
+    .print-only { display: none; }
+    /* Toast animations */
+    .toast-enter { transform: translateX(100%); opacity: 0; }
+    .toast-enter-active { transform: translateX(0); opacity: 1; transition: all 0.3s; }
+    .toast-exit { opacity: 1; }
+    .toast-exit-active { opacity: 0; transform: translateX(100%); transition: all 0.3s; }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans">
+  <div id="app" class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-red-600 text-white p-4 shadow-lg">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold">MOMO NATION CAFE</h1>
+          <p class="text-red-100" id="branchName">Main Branch</p>
+        </div>
+        <div class="flex gap-4">
+          <button onclick="showAdminPanel()" class="bg-red-700 hover:bg-red-800 px-4 py-2 rounded">Admin</button>
+          <button onclick="showReports()" class="bg-red-700 hover:bg-red-800 px-4 py-2 rounded">Reports</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex h-screen">
+      <!-- Left Panel - Menu -->
+      <div class="w-2/3 p-4 bg-white">
+        <div class="mb-4">
+          <input type="text" id="searchInput" placeholder="Search items..." 
+            class="w-full p-3 border rounded-lg" onkeyup="filterItems()">
+        </div>
+        <!-- Category Tabs -->
+        <div class="flex gap-2 mb-4 overflow-x-auto" id="categoryTabs">
+          <button onclick="filterByCategory(event,'all')" 
+            class="category-tab active bg-red-600 text-white px-4 py-2 rounded whitespace-nowrap">All Items</button>
+        </div>
+        <!-- Menu Items Grid -->
+        <div class="grid grid-cols-3 gap-4 h-96 overflow-y-auto" id="menuGrid"></div>
+      </div>
+
+      <!-- Right Panel - Order & Bill -->
+      <div class="w-1/3 bg-gray-50 p-4 border-l">
+        <!-- Customer Details -->
+        <div class="mb-4 bg-white p-4 rounded-lg">
+          <h3 class="font-bold mb-2">Customer Details</h3>
+          <input type="text" id="customerName" placeholder="Customer Name (Optional)" class="w-full p-2 border rounded mb-2">
+          <input type="text" id="customerPhone" placeholder="Phone Number (Optional)" class="w-full p-2 border rounded">
+        </div>
+        <!-- Current Order -->
+        <div class="bg-white p-4 rounded-lg mb-4">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold">Current Order</h3>
+            <button onclick="clearOrder()" class="text-red-600 hover:text-red-800">Clear All</button>
+          </div>
+          <div id="orderItems" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        </div>
+        <!-- Bill Summary -->
+        <div class="bg-white p-4 rounded-lg mb-4">
+          <div class="space-y-2">
+            <div class="flex justify-between"><span>Subtotal:</span><span id="subtotal">₹0.00</span></div>
+            <div class="flex justify-between"><span>CGST (9%):</span><span id="cgst">₹0.00</span></div>
+            <div class="flex justify-between"><span>SGST (9%):</span><span id="sgst">₹0.00</span></div>
+            <div class="flex justify-between">
+              <span>Discount:</span>
+              <input type="number" id="discount" value="0" min="0" class="w-16 text-right border rounded px-1" onchange="calculateTotal()">
+            </div>
+            <hr class="my-2">
+            <div class="flex justify-between font-bold text-lg">
+              <span>Total:</span><span id="total">₹0.00</span>
+            </div>
+          </div>
+        </div>
+        <!-- Action Buttons -->
+        <div class="space-y-2">
+          <button onclick="processPayment()" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold">
+            Process Payment
+          </button>
+          <button onclick="printBill()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">
+            Print Bill
+          </button>
+          <button onclick="saveDraft()" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg">
+            Save Draft
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+      <div class="flex items-center justify-center h-full">
+        <div class="bg-white p-6 rounded-lg w-96 max-h-96 overflow-y-auto">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold">Admin Panel</h2>
+            <button onclick="closeAdminPanel()" class="text-gray-500 hover:text-gray-700">✕</button>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block font-medium mb-1">Item Name:</label>
+              <input type="text" id="itemName" class="w-full p-2 border rounded">
+            </div>
+            <div>
+              <label class="block font-medium mb-1">Price (₹):</label>
+              <input type="number" id="itemPrice" class="w-full p-2 border rounded" min="0" step="0.01">
+            </div>
+            <div>
+              <label class="block font-medium mb-1">Category:</label>
+              <select id="itemCategory" class="w-full p-2 border rounded">
+                <option value="tandoori-fried-momos">🥟 Tandoori / Fried Momos (8 PCS)</option>
+                <option value="mnc-special-momos">🥟 MNC Special Momos (8 PCS)</option>
+                <option value="gravy-momos">🍲 Info-Italian Gravy Momos (6 PCS)</option>
+                <option value="indian-main-course">🍛 Indian Main Course</option>
+                <option value="chinese-appetizer">🍜 Chinese Appetizer</option>
+                <option value="noodles-fried-rice">🍜 Noodles / Fried Rice</option>
+                <option value="tandoori-soya-chaap">🌱 Tandoori Soya Chaap</option>
+                <option value="maggi">🍲 Maggi</option>
+                <option value="sizzler-platters">🔥 Super Sizzler Platters</option>
+                <option value="grill-sidekicks">🥪 Grill & Sidekicks</option>
+                <option value="super-saver-combos">🍔 Super Saver Combos</option>
+                <option value="beverages">🥤 Beverages</option>
+                <option value="pizza">🍕 Pizza</option>
+                <option value="burgers-buns">🍔 Burgers & Buns</option>
+              </select>
+            </div>
+            <button onclick="addMenuItem()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded">
+              Add Item
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reportsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+      <div class="flex items-center justify-center h-full">
+        <div class="bg-white p-6 rounded-lg w-96">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold">Sales Reports</h2>
+            <button onclick="closeReports()" class="text-gray-500 hover:text-gray-700">✕</button>
+          </div>
+          <div id="reportContent" class="space-y-4">
+            <div class="bg-gray-100 p-4 rounded">
+              <h3 class="font-bold">Today's Sales</h3>
+              <p>Total Orders: <span id="todayOrders">0</span></p>
+              <p>Total Revenue: ₹<span id="todayRevenue">0.00</span></p>
+            </div>
+            <div class="bg-gray-100 p-4 rounded">
+              <h3 class="font-bold">Popular Items</h3>
+              <div id="popularItems">No data available</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bill Preview Modal -->
+    <div id="billPreviewModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+      <div class="flex items-center justify-center h-full p-4">
+        <div class="bg-white rounded-lg max-w-md w-full max-h-full overflow-y-auto">
+          <div class="flex justify-between items-center p-4 border-b">
+            <h2 class="text-xl font-bold">Bill Preview</h2>
+            <button onclick="closeBillPreview()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+          </div>
+          
+          <!-- Bill Content -->
+          <div id="billContent" class="p-6">
+            <div class="text-center mb-6 border-b pb-4">
+              <h1 class="text-2xl font-bold text-red-600">MOMO NATION CAFE</h1>
+              <p class="text-gray-600">Main Branch</p>
+              <p class="text-sm text-gray-500">📍 Address: Your Restaurant Address</p>
+              <p class="text-sm text-gray-500">📞 Phone: +91-XXXXXXXXXX</p>
+            </div>
+            
+            <div class="mb-4 text-sm">
+              <div class="flex justify-between">
+                <span>Date:</span>
+                <span id="billDate"></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Bill No:</span>
+                <span id="billNumber"></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Customer:</span>
+                <span id="billCustomer"></span>
+              </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="mb-4">
+              <div class="flex justify-between font-bold text-sm mb-2">
+                <span>Item</span>
+                <span>Qty</span>
+                <span>Rate</span>
+                <span>Amount</span>
+              </div>
+              <hr class="mb-2">
+              <div id="billItems" class="text-sm space-y-1"></div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="text-sm space-y-1">
+              <div class="flex justify-between">
+                <span>Subtotal:</span>
+                <span id="billSubtotal"></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Discount:</span>
+                <span id="billDiscount"></span>
+              </div>
+              <div class="flex justify-between">
+                <span>CGST (9%):</span>
+                <span id="billCgst"></span>
+              </div>
+              <div class="flex justify-between">
+                <span>SGST (9%):</span>
+                <span id="billSgst"></span>
+              </div>
+              <hr class="my-2">
+              <div class="flex justify-between font-bold text-lg">
+                <span>Total Amount:</span>
+                <span id="billTotal"></span>
+              </div>
+            </div>
+            
+            <div class="text-center text-sm mt-6 pt-4 border-t">
+              <p class="font-medium">Thank you for visiting!</p>
+              <p class="text-gray-500">Please visit again 😊</p>
+              <p class="text-gray-500">Design By TechyNexus 😊</p>
+            </div>
+          </div>
+          
+          <!-- Print Button -->
+          <div class="p-4 border-t bg-gray-50 flex gap-2">
+            <button onclick="printBillNow()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">
+              🖨️ Print Bill
+            </button>
+            <button onclick="closeBillPreview()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Print Content -->
+    <div id="printContent" class="print-only bg-white p-4 max-w-sm mx-auto">
+      <div class="text-center mb-4">
+        <h1 class="text-lg font-bold">MOMO NATION CAFE</h1>
+        <p class="text-sm">Main Branch</p>
+        <p class="text-xs">Address: Your Restaurant Address</p>
+        <p class="text-xs">Phone: +91-XXXXXXXXXX</p>
+        <hr class="my-2">
+        <p class="text-xs">Date: <span id="printDate"></span></p>
+        <p class="text-xs">Bill No: <span id="printBillNumber"></span></p>
+        <p class="text-xs">Customer: <span id="printCustomer"></span></p>
+      </div>
+      <hr class="mb-2">
+      <div id="printItems" class="text-sm"></div>
+      <hr class="my-2">
+      <div class="text-sm">
+        <div class="flex justify-between"><span>Subtotal:</span><span id="printSubtotal"></span></div>
+        <div class="flex justify-between"><span>Discount:</span><span id="printDiscount"></span></div>
+        <div class="flex justify-between"><span>CGST (9%):</span><span id="printCgst"></span></div>
+        <div class="flex justify-between"><span>SGST (9%):</span><span id="printSgst"></span></div>
+        <div class="flex justify-between font-bold"><span>Total:</span><span id="printTotal"></span></div>
+      </div>
+      <div class="text-center text-xs mt-4">
+        <p>Thank you for visiting!</p>
+        <p>Please visit again 😊</p>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+  </div>
+
+  <script>
+    // Global variables
+    let menuItems = [
+      // Tandoori / Fried Momos (8 PCS)
+      { id: 1, name: 'Veg Tandoori Momos', price: 150, category: 'tandoori-fried-momos' },
+      { id: 2, name: 'Chicken Tandoori Momos', price: 180, category: 'tandoori-fried-momos' },
+      { id: 3, name: 'Paneer Fried Momos', price: 160, category: 'tandoori-fried-momos' },
+      { id: 4, name: 'Mutton Fried Momos', price: 200, category: 'tandoori-fried-momos' },
+      
+      // MNC Special Momos (8 PCS)
+      { id: 5, name: 'MNC Special Veg Momos', price: 170, category: 'mnc-special-momos' },
+      { id: 6, name: 'MNC Special Chicken Momos', price: 190, category: 'mnc-special-momos' },
+      { id: 7, name: 'Cheese Burst Momos', price: 180, category: 'mnc-special-momos' },
+      
+      // Info-Italian Gravy Momos (6 PCS)
+      { id: 8, name: 'Veg Gravy Momos', price: 140, category: 'gravy-momos' },
+      { id: 9, name: 'Chicken Gravy Momos', price: 160, category: 'gravy-momos' },
+      { id: 10, name: 'Italian Style Momos', price: 170, category: 'gravy-momos' },
+      
+      // Indian Main Course
+      { id: 11, name: 'Dal Makhani', price: 180, category: 'indian-main-course' },
+      { id: 12, name: 'Butter Chicken', price: 220, category: 'indian-main-course' },
+      { id: 13, name: 'Paneer Butter Masala', price: 200, category: 'indian-main-course' },
+      { id: 14, name: 'Rajma Rice', price: 150, category: 'indian-main-course' },
+      
+      // Chinese Appetizer
+      { id: 15, name: 'Veg Manchurian', price: 120, category: 'chinese-appetizer' },
+      { id: 16, name: 'Chicken 65', price: 160, category: 'chinese-appetizer' },
+      { id: 17, name: 'Honey Chilli Potato', price: 140, category: 'chinese-appetizer' },
+      
+      // Noodles / Fried Rice
+      { id: 18, name: 'Veg Hakka Noodles', price: 130, category: 'noodles-fried-rice' },
+      { id: 19, name: 'Chicken Fried Rice', price: 150, category: 'noodles-fried-rice' },
+      { id: 20, name: 'Schezwan Noodles', price: 140, category: 'noodles-fried-rice' },
+      
+      // Tandoori Soya Chaap
+      { id: 21, name: 'Tandoori Soya Chaap', price: 180, category: 'tandoori-soya-chaap' },
+      { id: 22, name: 'Malai Soya Chaap', price: 190, category: 'tandoori-soya-chaap' },
+      { id: 23, name: 'Achari Soya Chaap', price: 200, category: 'tandoori-soya-chaap' },
+      
+      // Maggi
+      { id: 24, name: 'Classic Maggi', price: 60, category: 'maggi' },
+      { id: 25, name: 'Cheese Maggi', price: 80, category: 'maggi' },
+      { id: 26, name: 'Masala Maggi', price: 70, category: 'maggi' },
+      
+      // Super Sizzler Platters
+      { id: 27, name: 'Veg Sizzler Platter', price: 250, category: 'sizzler-platters' },
+      { id: 28, name: 'Chicken Sizzler Platter', price: 300, category: 'sizzler-platters' },
+      { id: 29, name: 'Paneer Sizzler Platter', price: 280, category: 'sizzler-platters' },
+      
+      // Grill & Sidekicks
+      { id: 30, name: 'Grilled Sandwich', price: 90, category: 'grill-sidekicks' },
+      { id: 31, name: 'French Fries', price: 80, category: 'grill-sidekicks' },
+      { id: 32, name: 'Garlic Bread', price: 70, category: 'grill-sidekicks' },
+      
+      // Super Saver Combos
+      { id: 33, name: 'Momos + Drink Combo', price: 180, category: 'super-saver-combos' },
+      { id: 34, name: 'Noodles + Manchurian Combo', price: 220, category: 'super-saver-combos' },
+      { id: 35, name: 'Burger + Fries Combo', price: 150, category: 'super-saver-combos' },
+      
+      // Beverages
+      { id: 36, name: 'Masala Tea', price: 25, category: 'beverages' },
+      { id: 37, name: 'Coffee', price: 30, category: 'beverages' },
+      { id: 38, name: 'Cold Drink', price: 40, category: 'beverages' },
+      { id: 39, name: 'Fresh Lime Soda', price: 50, category: 'beverages' },
+      { id: 40, name: 'Lassi', price: 60, category: 'beverages' },
+      
+      // Pizza
+      { id: 41, name: 'Margherita Pizza', price: 180, category: 'pizza' },
+      { id: 42, name: 'Chicken Pizza', price: 220, category: 'pizza' },
+      { id: 43, name: 'Veggie Supreme Pizza', price: 200, category: 'pizza' },
+      
+      // Burgers & Buns
+      { id: 44, name: 'Veg Burger', price: 80, category: 'burgers-buns' },
+      { id: 45, name: 'Chicken Burger', price: 120, category: 'burgers-buns' },
+      { id: 46, name: 'Cheese Burger', price: 100, category: 'burgers-buns' }
+    ];
+    
+    let currentOrder = [];
+    let orderCounter = 1;
+    let salesData = { orders: 0, revenue: 0, items: {} };
+
+    // Initialize the app
+    function init() {
+      renderCategories();
+      renderMenuItems();
+      calculateTotal();
+    }
+
+    // Category display names
+    const categoryNames = {
+      'all': 'All Items',
+      'tandoori-fried-momos': '🥟 Tandoori / Fried Momos',
+      'mnc-special-momos': '🥟 MNC Special Momos',
+      'gravy-momos': '🍲 Gravy Momos',
+      'indian-main-course': '🍛 Indian Main Course',
+      'chinese-appetizer': '🍜 Chinese Appetizer',
+      'noodles-fried-rice': '🍜 Noodles / Fried Rice',
+      'tandoori-soya-chaap': '🌱 Tandoori Soya Chaap',
+      'maggi': '🍲 Maggi',
+      'sizzler-platters': '🔥 Sizzler Platters',
+      'grill-sidekicks': '🥪 Grill & Sidekicks',
+      'super-saver-combos': '🍔 Super Saver Combos',
+      'beverages': '🥤 Beverages',
+      'pizza': '🍕 Pizza',
+      'burgers-buns': '🍔 Burgers & Buns'
+    };
+
+    // Render category tabs
+    function renderCategories() {
+      const categories = ['all', ...new Set(menuItems.map(item => item.category))];
+      const tabsContainer = document.getElementById('categoryTabs');
+      
+      tabsContainer.innerHTML = categories.map(category => 
+        `<button onclick="filterByCategory(event,'${category}')" 
+          class="category-tab ${category === 'all' ? 'active bg-red-600 text-white' : 'bg-gray-200 text-gray-700'} px-3 py-2 rounded whitespace-nowrap hover:bg-red-500 hover:text-white text-sm">
+          ${categoryNames[category] || category}
+        </button>`
+      ).join('');
+    }
+
+    // Render menu items
+    function renderMenuItems(items = menuItems) {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = items.map(item => 
+        `<div class="bg-gray-50 p-4 rounded-lg border hover:shadow-md cursor-pointer transition-shadow" onclick="addToOrder(${item.id})">
+          <h3 class="font-medium text-sm mb-2">${item.name}</h3>
+          <p class="text-red-600 font-bold">₹${item.price}</p>
+          <p class="text-xs text-gray-500">${categoryNames[item.category] || item.category}</p>
+        </div>`
+      ).join('');
+    }
+
+    // Filter items by category
+    function filterByCategory(event, category) {
+      // Update active tab
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active', 'bg-red-600', 'text-white');
+        tab.classList.add('bg-gray-200', 'text-gray-700');
+      });
+      event.target.classList.add('active', 'bg-red-600', 'text-white');
+      event.target.classList.remove('bg-gray-200', 'text-gray-700');
+
+      // Filter items
+      const filteredItems = category === 'all' ? menuItems : menuItems.filter(item => item.category === category);
+      renderMenuItems(filteredItems);
+    }
+
+    // Filter items by search
+    function filterItems() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const filteredItems = menuItems.filter(item => 
+        item.name.toLowerCase().includes(searchTerm)
+      );
+      renderMenuItems(filteredItems);
+    }
+
+    // Add item to order
+    function addToOrder(itemId) {
+      const item = menuItems.find(i => i.id === itemId);
+      const existingItem = currentOrder.find(i => i.id === itemId);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        currentOrder.push({ ...item, quantity: 1 });
+      }
+      
+      renderOrder();
+      calculateTotal();
+      showToast(`${item.name} added to order!`, 'success');
+    }
+
+    // Remove item from order
+    function removeFromOrder(itemId) {
+      currentOrder = currentOrder.filter(item => item.id !== itemId);
+      renderOrder();
+      calculateTotal();
+    }
+
+    // Update item quantity
+    function updateQuantity(itemId, change) {
+      const item = currentOrder.find(i => i.id === itemId);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+          removeFromOrder(itemId);
+        } else {
+          renderOrder();
+          calculateTotal();
+        }
+      }
+    }
+
+    // Render current order
+    function renderOrder() {
+      const container = document.getElementById('orderItems');
+      if (currentOrder.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center">No items in order</p>';
+        return;
+      }
+      
+      container.innerHTML = currentOrder.map(item => 
+        `<div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+          <div class="flex-1">
+            <p class="font-medium text-sm">${item.name}</p>
+            <p class="text-xs text-gray-600">₹${item.price} each</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateQuantity(${item.id}, -1)" class="bg-red-500 text-white w-6 h-6 rounded text-xs">-</button>
+            <span class="w-8 text-center">${item.quantity}</span>
+            <button onclick="updateQuantity(${item.id}, 1)" class="bg-green-500 text-white w-6 h-6 rounded text-xs">+</button>
+            <button onclick="removeFromOrder(${item.id})" class="text-red-600 ml-2">×</button>
+          </div>
+        </div>`
+      ).join('');
+    }
+
+    // Calculate totals
+    function calculateTotal() {
+      const subtotal = currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const discount = parseFloat(document.getElementById('discount').value) || 0;
+      const discountedSubtotal = subtotal - discount;
+      const cgst = discountedSubtotal * 0.09;
+      const sgst = discountedSubtotal * 0.09;
+      const total = discountedSubtotal + cgst + sgst;
+
+      document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+      document.getElementById('cgst').textContent = `₹${cgst.toFixed(2)}`;
+      document.getElementById('sgst').textContent = `₹${sgst.toFixed(2)}`;
+      document.getElementById('total').textContent = `₹${total.toFixed(2)}`;
+    }
+
+    // Clear order
+    function clearOrder() {
+      currentOrder = [];
+      renderOrder();
+      calculateTotal();
+      document.getElementById('customerName').value = '';
+      document.getElementById('customerPhone').value = '';
+      showToast('Order cleared!', 'info');
+    }
+
+    // Process payment
+    function processPayment() {
+      if (currentOrder.length === 0) {
+        showToast('No items in order!', 'error');
+        return;
+      }
+
+      const total = parseFloat(document.getElementById('total').textContent.replace('₹', ''));
+      
+      // Update sales data
+      salesData.orders += 1;
+      salesData.revenue += total;
+      currentOrder.forEach(item => {
+        salesData.items[item.name] = (salesData.items[item.name] || 0) + item.quantity;
+      });
+
+      showToast('Payment processed successfully!', 'success');
+      
+      // Show bill preview after payment
+      setTimeout(() => {
+        printBill();
+      }, 500);
+      
+      // Clear order after showing bill
+      setTimeout(() => {
+        clearOrder();
+      }, 1000);
+    }
+
+    // Show bill preview
+    function printBill() {
+      if (currentOrder.length === 0) {
+        showToast('No items to print!', 'error');
+        return;
+      }
+
+      // Populate bill preview modal
+      const now = new Date();
+      const billDate = now.toLocaleDateString();
+      const billNum = `#${orderCounter.toString().padStart(4, '0')}`;
+      const customerName = document.getElementById('customerName').value || 'Walk-in Customer';
+      
+      document.getElementById('billDate').textContent = billDate;
+      document.getElementById('billNumber').textContent = billNum;
+      document.getElementById('billCustomer').textContent = customerName;
+      
+      // Format bill items with proper table structure
+      const billItems = document.getElementById('billItems');
+      billItems.innerHTML = currentOrder.map(item => 
+        `<div class="flex justify-between text-xs py-1">
+          <span class="flex-1 truncate">${item.name}</span>
+          <span class="w-8 text-center">${item.quantity}</span>
+          <span class="w-12 text-right">₹${item.price}</span>
+          <span class="w-16 text-right">₹${(item.price * item.quantity).toFixed(2)}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('billSubtotal').textContent = document.getElementById('subtotal').textContent;
+      document.getElementById('billCgst').textContent = document.getElementById('cgst').textContent;
+      document.getElementById('billSgst').textContent = document.getElementById('sgst').textContent;
+      document.getElementById('billDiscount').textContent = `₹${document.getElementById('discount').value}`;
+      document.getElementById('billTotal').textContent = document.getElementById('total').textContent;
+
+      // Show the modal
+      document.getElementById('billPreviewModal').classList.remove('hidden');
+    }
+
+    // Close bill preview modal
+    function closeBillPreview() {
+      document.getElementById('billPreviewModal').classList.add('hidden');
+    }
+
+    // Print the actual bill
+    function printBillNow() {
+      // Populate print content
+      const billDate = document.getElementById('billDate').textContent;
+      const billNum = document.getElementById('billNumber').textContent;
+      const customerName = document.getElementById('billCustomer').textContent;
+      
+      document.getElementById('printDate').textContent = billDate;
+      document.getElementById('printBillNumber').textContent = billNum;
+      document.getElementById('printCustomer').textContent = customerName;
+      
+      // Format print items
+      const printItems = document.getElementById('printItems');
+      printItems.innerHTML = currentOrder.map(item => 
+        `<div class="flex justify-between">
+          <span>${item.name} x${item.quantity}</span>
+          <span>₹${(item.price * item.quantity).toFixed(2)}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('printSubtotal').textContent = document.getElementById('subtotal').textContent;
+      document.getElementById('printCgst').textContent = document.getElementById('cgst').textContent;
+      document.getElementById('printSgst').textContent = document.getElementById('sgst').textContent;
+      document.getElementById('printDiscount').textContent = `₹${document.getElementById('discount').value}`;
+      document.getElementById('printTotal').textContent = document.getElementById('total').textContent;
+
+      // Close modal and print
+      closeBillPreview();
+      orderCounter++;
+      
+      // Trigger print
+      setTimeout(() => {
+        window.print();
+      }, 100);
+    }
+
+    // Save draft
+    function saveDraft() {
+      if (currentOrder.length === 0) {
+        showToast('No items to save!', 'error');
+        return;
+      }
+      
+      const draft = {
+        order: currentOrder,
+        customer: {
+          name: document.getElementById('customerName').value,
+          phone: document.getElementById('customerPhone').value
+        },
+        timestamp: new Date().toISOString()
+      };
+      
+      localStorage.setItem(`draft_${Date.now()}`, JSON.stringify(draft));
+      showToast('Draft saved successfully!', 'success');
+    }
+
+    // Admin panel functions
+    function showAdminPanel() {
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemCategory').value = 'tandoori-fried-momos';
+    }
+
+    function addMenuItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const price = parseFloat(document.getElementById('itemPrice').value);
+      const category = document.getElementById('itemCategory').value;
+
+      if (!name || !price || price <= 0) {
+        showToast('Please fill all fields correctly!', 'error');
+        return;
+      }
+
+      const newItem = {
+        id: Math.max(...menuItems.map(i => i.id)) + 1,
+        name,
+        price,
+        category
+      };
+
+      menuItems.push(newItem);
+      renderCategories();
+      renderMenuItems();
+      closeAdminPanel();
+      showToast('Menu item added successfully!', 'success');
+    }
+
+    // Reports functions
+    function showReports() {
+      document.getElementById('todayOrders').textContent = salesData.orders;
+      document.getElementById('todayRevenue').textContent = salesData.revenue.toFixed(2);
+      
+      const popularItems = Object.entries(salesData.items)
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 5)
+        .map(([name, count]) => `<p class="text-sm">${name}: ${count} sold</p>`)
+        .join('') || '<p class="text-sm">No sales data</p>';
+      
+      document.getElementById('popularItems').innerHTML = popularItems;
+      document.getElementById('reportsModal').classList.remove('hidden');
+    }
+
+    function closeReports() {
+      document.getElementById('reportsModal').classList.add('hidden');
+    }
+
+    // Toast notification system
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-green-500',
+        error: 'bg-red-500',
+        info: 'bg-blue-500'
+      };
+      
+      toast.className = `${colors[type]} text-white px-4 py-2 rounded shadow-lg toast-enter`;
+      toast.textContent = message;
+      
+      document.getElementById('toastContainer').appendChild(toast);
+      
+      // Animate in
+      setTimeout(() => toast.classList.add('toast-enter-active'), 10);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        toast.classList.add('toast-exit-active');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Initialize app when page loads
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979f88bc96d76470',t:'MTc1NzAxMDM3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
